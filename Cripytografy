@@ -1,0 +1,52 @@
+import os
+from cryptography.fernet import Fernet
+
+ARQUIVO_CHAVE = "chave_secreta.key"
+
+
+def gerar_ou_carregar_chave():
+    """
+    Gera uma chave criptográfica única e salva localmente,
+    ou carrega a chave caso ela já exista.
+    """
+    if not os.path.exists(ARQUIVO_CHAVE):
+        chave = Fernet.generate_key()
+        with open(ARQUIVO_CHAVE, "wb") as arquivo:
+            arquivo.write(chave)
+        print(f"🔑 Nova chave gerada e salva em '{ARQUIVO_CHAVE}'.")
+    else:
+        with open(ARQUIVO_CHAVE, "rb") as arquivo:
+            chave = arquivo.read()
+        print(f"🔑 Chave carregada de '{ARQUIVO_CHAVE}'.")
+
+    return chave
+
+
+def criptografar_texto(texto, chave):
+    """
+    Criptografa uma string utilizando a chave Fernet e retorna os bytes cifrados.
+    """
+    fernet = Fernet(chave)
+    return fernet.encrypt(texto.encode("utf-8"))
+
+
+def descriptografar_texto(texto_criptografado, chave):
+    """
+    Descriptografa os bytes cifrados usando a mesma chave e retorna o texto original.
+    """
+    fernet = Fernet(chave)
+    return fernet.decrypt(texto_criptografado).decode("utf-8")
+
+
+if __name__ == "__main__":
+    chave = gerar_ou_carregar_chave()
+
+    # Exemplo protegendo os dados coletados da pesquisa
+    dados_originais = "Amostra tempos_sono = [6.5, 7, 5, 8, 6, 7.5, 5.5, 6, 9, 7, 6.5, 4, 8.5, 7, 6]"
+    print(f"\n📄 Dados Originais:\n{dados_originais}\n")
+
+    dados_cifrados = criptografar_texto(dados_originais, chave)
+    print(f"🔒 Dados Criptografados:\n{dados_cifrados.decode('utf-8')}\n")
+
+    dados_restaurados = descriptografar_texto(dados_cifrados, chave)
+    print(f"🔓 Dados Descriptografados:\n{dados_restaurados}")
